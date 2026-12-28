@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.md linguist-documentation
+*.yml linguist-detectable=false
+*.yaml linguist-detectable=false
+*.json linguist-detectable=false
+*.toml linguist-detectable=false
+tests/fixtures/** linguist-detectable=false
