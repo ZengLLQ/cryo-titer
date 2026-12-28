@@ -49,7 +49,7 @@ def calibrate_lyo_heat_and_mass_transfer(
     def kv_res(theta: FloatArray) -> FloatArray:
         kc0, kp, kd = float(theta[0]), float(theta[1]), float(theta[2])
         pred = kc0 + (kp * pressures) / (1.0 + kd * pressures)
-        return pred - kv_obs
+        return np.asarray(pred - kv_obs, dtype=np.float64)
 
     kv_fit = least_squares(
         kv_res,
@@ -80,7 +80,7 @@ def calibrate_lyo_heat_and_mass_transfer(
         a1 = float(theta[1]) * scale_a1
         a2 = float(theta[2])
         pred = rp0 + (a1 * l_grid) / (1.0 + a2 * l_grid)
-        return (pred - rp_obs) / scale_rp
+        return np.asarray((pred - rp_obs) / scale_rp, dtype=np.float64)
 
     rp_fit = least_squares(
         rp_res,
@@ -143,7 +143,7 @@ def calibrate_langmuir_isotherm(
 
     def residual(theta: FloatArray) -> FloatArray:
         qm, ke = float(theta[0]), float(theta[1])
-        return (qm * ke * c_grid) / (1.0 + ke * c_grid) - q_obs
+        return np.asarray((qm * ke * c_grid) / (1.0 + ke * c_grid) - q_obs, dtype=np.float64)
 
     fit = least_squares(residual, x0=np.array([45.0, 2.0]), bounds=([5.0, 0.05], [200.0, 50.0]))
     q_pred = q_obs + fit.fun

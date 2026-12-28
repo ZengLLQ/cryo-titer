@@ -41,11 +41,11 @@ def raman_wavenumber_grid(n_channels: int = 80) -> FloatArray:
 
 
 def _lorentzian_band(x: FloatArray, center: float, gamma: float, amp: float) -> FloatArray:
-    return amp * (gamma ** 2) / (((x - center) ** 2) + (gamma ** 2))
+    return np.asarray(amp * (gamma ** 2) / (((x - center) ** 2) + (gamma ** 2)), dtype=np.float64)
 
 
 def _gaussian_band(x: FloatArray, center: float, sigma: float, amp: float) -> FloatArray:
-    return amp * np.exp(-0.5 * ((x - center) / sigma) ** 2)
+    return np.asarray(amp * np.exp(-0.5 * ((x - center) / sigma) ** 2), dtype=np.float64)
 
 
 def generate_raman_spectra(
@@ -133,7 +133,7 @@ def preprocess_spectra_snv_savgol(spectra: FloatArray, window_length: int = 7) -
     i0 = max(0, int(0.73 * n_ch))
     i1 = min(n_ch, max(i0 + 3, int(0.81 * n_ch)))
     ref_scale = np.sqrt(np.mean(deriv[:, i0:i1] ** 2, axis=1, keepdims=True))
-    return deriv / np.maximum(ref_scale, 1e-6)
+    return np.asarray(deriv / np.maximum(ref_scale, 1e-6), dtype=np.float64)
 
 
 # ---------------------------------------------------------------------------
@@ -346,7 +346,7 @@ class NIPALSPLSModel:
         """Predict multivariate assay outputs from preprocessed spectra."""
         x_scaled = (x_new - self.x_mean) / self.x_std
         y_scaled = x_scaled @ self.beta
-        return y_scaled * self.y_std[None, :] + self.y_mean[None, :]
+        return np.asarray(y_scaled * self.y_std[None, :] + self.y_mean[None, :], dtype=np.float64)
 
 
 def compute_ewma_monitor(

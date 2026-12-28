@@ -86,7 +86,7 @@ def _fv_advection_dispersion_rhs(
 
     # Zero-gradient outlet face at z=L
     flux[n] = velocity_m_s * u[n - 1]
-    return (flux[:-1] - flux[1:]) / dz_m
+    return np.asarray((flux[:-1] - flux[1:]) / dz_m, dtype=np.float64)
 
 
 def evaluate_isotherm_equilibrium(
@@ -112,7 +112,7 @@ def evaluate_isotherm_equilibrium(
             affinity_scale = np.minimum(affinity_scale, 0.20 + 0.80 * (1.0 - salt_frac))
         keq_eff = keq[:, None] * affinity_scale[None, :]
         denom = 1.0 + np.sum(keq_eff * c_pos, axis=0, keepdims=True)
-        return (qmax[:, None] * keq_eff * c_pos) / denom
+        return np.asarray((qmax[:, None] * keq_eff * c_pos) / denom, dtype=np.float64)
 
     # Steric Mass Action (SMA) isotherm for Ion-Exchange chromatography
     del elution_mode
@@ -128,7 +128,7 @@ def evaluate_isotherm_equilibrium(
     ratio = np.clip(avail_charge[None, :] / salt_safe[None, :], 0.05, 14.0)
     q_raw = keq_sma[:, None] * c_pos * (ratio ** nu[:, None])
     q_cap = qmax[:, None] * (q_raw / (qmax[:, None] + q_raw))
-    return q_cap
+    return np.asarray(q_cap, dtype=np.float64)
 
 
 def _conservative_ldf_relaxation(
@@ -240,7 +240,7 @@ def compute_column_total_mass_g(state: ColumnState, cfg: ChromatographyConfig) -
     eps = cfg.total_porosity
     mobile_mass = eps * cell_vol_l * np.sum(state.c, axis=1)
     solid_mass = (1.0 - eps) * cell_vol_l * np.sum(state.q, axis=1)
-    return mobile_mass + solid_mass
+    return np.asarray(mobile_mass + solid_mass, dtype=np.float64)
 
 
 def compute_cfl_timestep(cfg: ChromatographyConfig) -> float:
